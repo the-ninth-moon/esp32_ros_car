@@ -1,0 +1,78 @@
+<?xml version="1.0"?>
+<robot name="my_robot">
+
+  <!-- ==================== 机器人基座 ==================== -->
+  <!-- base_link 的原点(0,0,0)通常被认为是机器人的旋转中心 -->
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <cylinder length="0.1" radius="0.2"/>
+      </geometry>
+    </visual>
+  </link>
+
+  <!-- ==================== 激光雷达 ==================== -->
+  <!-- 描述：位于小车正中心，高10cm -->
+  <link name="laser_frame">
+    <visual>
+      <geometry>
+        <box size="0.05 0.05 0.05"/>
+      </geometry>
+      <material name="red">
+        <color rgba="1 0 0 1"/>
+      </material>
+    </visual>
+  </link>
+
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="laser_frame"/>
+    <!-- 
+      修改解释:
+      x="0.0" 表示雷达在X轴上与 base_link 中心对齐 (不前不后)
+      y="0.0" 表示雷达在Y轴上与 base_link 中心对齐 (不左不右)
+      z="0.1" 表示雷达比 base_link 中心高 0.1 米 (10cm)
+    -->
+    <origin xyz="0.0 0.0 0.1" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ==================== IMU (惯性测量单元) ==================== -->
+  <!-- 描述：位于小车偏右后方。注意：这个link的名字必须是 "imu_link" -->
+  <link name="imu_link">
+    <visual>
+      <geometry>
+        <box size="0.03 0.03 0.01"/> <!-- IMU通常很小，用一个小盒子表示 -->
+      </geometry>
+      <material name="blue">
+        <color rgba="0 0 1 1"/>
+      </material>
+    </visual>
+  </link>
+  <!-- ================== 新增虚拟IMU Link和Joint ================== -->
+  <!-- 这个link是虚拟的，专门给Cartographer使用 -->
+  <link name="imu_link_cartographer">
+  </link>
+
+  <joint name="imu_cartographer_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link_cartographer"/>
+    <!-- 保证它和base_link完全重合 -->
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <!-- ========================================================== -->
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <!-- 
+      修改解释: (这些是示例值，你应该用尺子测量一下实际距离)
+      x="-0.05" 表示 IMU 在 base_link 中心后方 0.05 米 (5cm)
+      y="-0.08" 表示 IMU 在 base_link 中心右方 0.08 米 (8cm)  < 注意：右是负Y
+      z="0.02"  表示 IMU 比 base_link 中心高 0.02 米 (2cm)
+      
+      rpy="0 0 0" 假设你的IMU模块是水平安装的。
+      你的Python代码中已经做了坐标轴转换，所以这里保持 rpy="0 0 0" 是正确的。
+    -->
+    <origin xyz="-0.10 -0.06 0.02" rpy="0 0 0"/>
+  </joint>
+
+</robot>

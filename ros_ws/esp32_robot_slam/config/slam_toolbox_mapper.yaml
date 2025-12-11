@@ -1,0 +1,53 @@
+# 文件名: slam_toolbox_mapper.yaml
+
+slam_toolbox:
+  ros__parameters:
+    # ================= 基础TF坐标系设置 =================
+    # 和karto类似，这是最重要的部分
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_link
+    scan_topic: /scan  # 明确指定扫描话题
+
+    # ================= 模式选择 =================
+    # true表示建图模式, false表示纯定位模式
+    mode: mapping  # 可选值: mapping, localization
+
+    # ================= 求解器和地图参数 =================
+    solver_plugin: "solver_plugins::CeresSolver"
+    ceres_linear_solver: "SPARSE_NORMAL_CHOLESKY"
+    ceres_preconditioner: "SCHUR_JACOBI"
+
+    # 地图更新间隔 (秒)
+    map_update_interval: 1.0
+
+    # 地图分辨率 (米/像素)
+    resolution: 0.05
+    
+    # 地图的最大尺寸 (米)
+    max_laser_range: 3.5 # <<< 设置为你的雷达有效最大范围
+
+    # ================= 扫描匹配和回环检测 =================
+    # 是否使用扫描匹配器进行回环检测
+    use_scan_matching: true
+    use_scan_barycenter: true
+    
+    # 两次回环检测之间的最小平移和旋转
+    minimum_travel_distance: 0.2
+    minimum_travel_heading: 0.17 # 约10度
+
+    # 回环检测搜索半径
+    loop_search_maximum_distance: 10.0
+    
+    # 触发回环检测的最小分数
+    loop_match_min_chain_size: 10
+    loop_match_min_response_fine: 0.8
+    
+    # ================= 其他重要参数 =================
+    # 机器人移动多远才处理一帧激光数据 (米)
+    # 0.2表示机器人至少移动20cm才处理一帧，可以减少计算量
+    # 设为0则禁用
+    minimum_scan_distance: 0.0
+
+    # TF变换的容忍度 (秒)。如果TF查找超时，可以适当增大此值
+    transform_timeout: 0.2

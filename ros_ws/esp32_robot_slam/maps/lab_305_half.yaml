@@ -1,0 +1,6 @@
+image: /home/qijiu/ros2_clean_ws/src/esp32_robot_slam/maps/lab_305_half.pgm
+resolution: 0.050000
+origin: [-1.650000, -2.800000, 0.0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196

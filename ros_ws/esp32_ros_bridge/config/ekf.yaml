@@ -1,0 +1,49 @@
+# -------------------------------------------------
+# robot_localization EKF 配置文件 (ROS 2 Humble+)
+# 目标：优先使用IMU进行旋转估计，使用轮式里程计进行平移速度估计
+# -------------------------------------------------
+ekf_filter_node:
+  ros__parameters:
+    frequency: 50.0
+    sensor_timeout: 0.1
+    two_d_mode: true
+
+    # ----- 坐标系框架名称 -----
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: odom
+
+    # ----- 传感器输入配置 -----
+
+    # --- 输入1: 轮式里程计 ---
+    # 话题名称，请确保与您ESP32发布的轮式里程计话题一致
+    odom0: /wheel_odom
+    odom0_config:
+      [false, false, false,   # Position
+      false, false, false,   # Orientation
+      true, true, false,   # Linear Velocity <-- DISABLE ALL
+      false, false, false]   # Angular Velocity
+    # 如果您的里程计是增量式的（twist为主），可以设为true，但false通常更安全
+    odom0_differential: false
+
+    # --- 输入2: IMU ---
+    # 话题名称，请确保与您ESP32发布的IMU话题一致
+    imu0: /imu/data_raw
+    imu0_config:
+      # [X, Y, Z, Roll, Pitch, Yaw, Vx, Vy, Vz, Vroll, Vpitch, Vyaw, Ax, Ay, Az]
+      # 我们不使用任何绝对位置或姿态信息。
+      # 我们只信任IMU提供的角速度信息，这是最准确的部分。
+      # 我们暂时不信任线性加速度，以避免噪声干扰。
+      [false, false, false,   # 位置
+       false, false, false,   # 姿态 (绝对Roll, Pitch, Yaw)
+       false, false, false,   # 线速度
+       false,  false,  true,    # 角速度 (Vroll, Vpitch, Vyaw) <-- 信任！
+       false, false, false]   # 线性加速度 (Ax, Ay, Az)   <-- 暂时关闭！
+    # 如果您确认IMU在发布前已经移除了重力，设为true。这很重要。
+    imu0_remove_gravitational_acceleration: true
+    # 如果IMU数据是增量的，设为true。通常是false。
+    imu0_differential: false
+
+    # ----- 发布配置 -----
+    publish_tf: true
